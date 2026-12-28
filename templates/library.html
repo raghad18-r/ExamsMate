@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتبة مواد ExamsMate</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    body {
+      background: #070b14;
+      color: #e8eefc;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      margin: 0;
+      padding: 28px 18px;
+    }
+    .lib-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .lib-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .lib-header h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      color: #f4f7ff;
+    }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2.5px) scale(1.14) rotate(-6deg); }
+    }
+    .icon-anim {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-ghost,
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease,
+                  box-shadow 0.22s ease,
+                  color 0.2s ease,
+                  opacity 0.2s ease;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #dbeafe;
+    }
+    .btn-ghost:hover {
+      transform: translateY(-2px);
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(148, 163, 184, 0.6);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
+    }
+    .btn-ghost:hover .icon-anim {
+      animation: iconFloat 0.6s ease-in-out infinite;
+    }
+    .btn-ghost:active {
+      transform: translateY(0) scale(0.97);
+    }
+    .btn-primary {
+      background: #0284c7;
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #0369a1;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) .icon-anim {
+      animation: iconFloat 0.6s ease-in-out infinite;
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+    #suggestSubmitBtn::after,
+    #editSubmitBtn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-120%);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+      transition: transform 0.55s ease;
+      pointer-events: none;
+    }
+    #suggestSubmitBtn:hover::after,
+    #editSubmitBtn:hover::after {
+      transform: translateX(120%);
+    }
+    .search-box {
+      position: relative;
+      margin: 6px 0 20px;
+    }
+    .lib-search {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 15px;
+      margin: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #0d1424;
+      color: #f8fafc;
+      font-size: 0.98rem;
+      outline: none;
+    }
+    .lib-search:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+    .search-suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #0b1324;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      max-height: 310px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+    }
+    .search-suggestions.open {
+      display: block;
+    }
+    .suggestion-item {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 11px 14px;
+      color: #e8eefc;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+    .suggestion-item:hover,
+    .suggestion-item.active {
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .suggestion-sub {
+      color: #94a3b8;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .suggestion-tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(2, 132, 199, 0.22);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .courses-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .course-card-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .course-card {
+      flex: 1;
+      display: block;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: #0b1220;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e8eefc;
+      text-decoration: none;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .course-card:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+    }
+    .course-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 6px;
+    }
+    .course-meta {
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+    .edit-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 11px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(2, 132, 199, 0.12);
+      color: #7dd3fc;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease,
+                  color 0.2s ease,
+                  box-shadow 0.22s ease;
+    }
+    .edit-icon-btn svg {
+      width: 17px;
+      height: 17px;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .edit-icon-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
+    }
+    .edit-icon-btn:hover svg {
+      transform: rotate(-14deg) scale(1.08);
+    }
+    .edit-icon-btn:active {
+      transform: translateY(0) scale(0.95);
+    }
+    .empty-msg {
+      text-align: center;
+      padding: 36px 16px;
+      border-radius: 14px;
+      background: #0b1220;
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+      color: #94a3b8;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #0c1425;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .modal-top h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #f8fafc;
+    }
+    .modal-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      align-self: flex-start;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.2s ease,
+                  border-color 0.2s ease,
+                  color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+    .modal-close:hover {
+      transform: rotate(90deg) scale(1.06);
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fecaca;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+    }
+    .modal-close:active {
+      transform: rotate(90deg) scale(0.94);
+    }
+    .modal-sub {
+      margin: 0 0 16px;
+      color: #94a3b8;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .form-field {
+      margin-bottom: 12px;
+    }
+    .form-field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #070d19;
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+    .modal-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .modal-msg.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .modal-msg.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .modal-card,
+      .modal-close,
+      .btn-ghost,
+      .btn-primary,
+      .edit-icon-btn,
+      .edit-icon-btn svg,
+      .icon-anim,
+      #suggestSubmitBtn::after,
+      #editSubmitBtn::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="lib-wrap">
+    <div class="lib-header">
+      <h1>مكتبة مواد ExamsMate</h1>
+      <div class="header-actions">
+        <button type="button" class="btn-primary" id="openSuggestModal"><span class="icon-anim" aria-hidden="true">➕</span><span>ساهم بإضافة ملف</span></button>
+        <a class="btn-ghost" href="{{ url_for('index') }}"><span class="icon-anim" aria-hidden="true">⚡</span><span>العودة لصفحة التحليل</span></a>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="search"
+        id="libSearch"
+        class="lib-search"
+        placeholder="ابحث عن مادة، قسم، دكتور، أو ملف..."
+        autocomplete="off"
+        aria-autocomplete="list"
+        aria-controls="searchSuggestions"
+      />
+      <div class="search-suggestions" id="searchSuggestions" role="listbox"></div>
+    </div>
+
+    {% if courses %}
+      <div class="courses-grid" id="coursesGrid">
+        {% for c in courses %}
+          {% set slides_count = (c.slides or []) | length %}
+          {% set books_count = (c.books or []) | length %}
+          {% set summaries_count = (c.summaries or []) | length %}
+          {% set exams_count = (c.exams or []) | length %}
+          {% set study_count = slides_count + books_count + summaries_count %}
+          <div
+            class="course-card-row"
+            data-searchable="{{ c.course }} {{ (c.slides or []) | join(' ') }} {{ (c.books or []) | join(' ') }} {{ (c.summaries or []) | join(' ') }} {{ (c.exams or []) | join(' ') }}"
+          >
+            <a href="{{ url_for('course_page', course=c.course) }}" class="course-card">
+              <div class="course-title">{{ c.course }}</div>
+              <div class="course-meta">
+                {{ study_count }} سلايدات/كتب/تلاخيص • {{ exams_count }} فورمات
+              </div>
+            </a>
+            {% if is_admin %}
+              <button
+                type="button"
+                class="edit-icon-btn open-edit-modal"
+                title="تعديل المادة"
+                aria-label="تعديل المادة"
+                data-course="{{ c.course }}"
+                data-instructor=""
+                data-category="slides"
+                data-filename=""
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+              </button>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="empty-msg" id="noSearchResults" style="display:none;">
+        لا توجد نتائج مطابقة لبحثك.
+      </div>
+    {% else %}
+      <div class="empty-msg">لا توجد مواد مضافة في المكتبة حالياً.</div>
+    {% endif %}
+  </div>
+
+  <!-- مودال المساهمة -->
+  <div class="modal-backdrop" id="suggestModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h2>ساهم بإضافة ملف للمكتبة</h2>
+        <button type="button" class="modal-close" id="closeSuggestModal" aria-label="إغلاق">×</button>
+      </div>
+      <p class="modal-sub">
+        تُرسل الملفات للمراجعة ولا تظهر في المكتبة إلا بعد موافقة الأدمن. اسم الدكتور اختياري.
+      </p>
+
+      <form id="suggestForm" action="{{ url_for('suggest_material') }}" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="lang" value="ar" />
+
+        <div class="form-field">
+          <label for="existingCourse">المادة</label>
+          <select id="existingCourse" name="existing_course">
+            <option value="__new__">+ مادة جديدة غير موجودة بالقائمة</option>
+            {% for c in courses %}
+              <option value="{{ c.course }}">{{ c.course }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-field" id="newCourseWrap">
+          <label for="newCourseName">اسم المادة الجديدة</label>
+          <input type="text" id="newCourseName" name="new_course_name" placeholder="مثال: كالكولاس 1" />
+        </div>
+
+        <div class="form-field">
+          <label for="suggestInstructor">اسم الدكتور (اختياري)</label>
+          <input type="text" id="suggestInstructor" name="instructor" placeholder="مثال: د. أحمد (أو اتركه فارغاً ليكون عام)" />
+        </div>
+
+        <div class="form-field">
+          <label for="suggestCategory">التصنيف</label>
+          <select id="suggestCategory" name="category">
+            <option value="slides">سلايدات المادة</option>
+            <option value="books">كتب / مراجع</option>
+            <option value="summaries">تلاخيص</option>
+            <option value="exams">فورمات / امتحانات سابقة</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="suggestFiles">الملفات (PDF, DOCX, PPTX, TXT)</label>
+          <input type="file" id="suggestFiles" name="files" accept=".pdf,.docx,.pptx,.txt" multiple required />
+        </div>
+
+        <button type="submit" class="btn-primary" id="suggestSubmitBtn" style="width:100%;">
+          إرسال للمراجعة
+        </button>
+
+        <div class="modal-msg" id="suggestMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- مودال التعديل -->
+  <div class="modal-backdrop" id="editModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h2>{% if is_admin %}تعديل بيانات المادة{% else %}اقتراح تعديل للمراجعة{% endif %}</h2>
+        <button type="button" class="modal-close" id="closeEditModal" aria-label="إغلاق">×</button>
+      </div>
+      <p class="modal-sub">
+        {% if is_admin %}
+          سيتم تطبيق التعديل مباشرة في المكتبة.
+        {% else %}
+          سيُرسل التعديل للمراجعة ولن يتغير شيء في المكتبة إلا بموافقتك.
+        {% endif %}
+      </p>
+
+      <form id="editForm" action="{{ url_for('admin_edit_material') if is_admin else url_for('suggest_edit') }}" method="post" enctype="multipart/form-data">
+        <input type="hidden" id="editOriginalCourse" name="original_course" />
+        <input type="hidden" id="editOriginalCategory" name="original_category" />
+        <input type="hidden" id="editOriginalFilename" name="original_filename" />
+
+        <div class="form-field">
+          <label for="editCourseName">اسم المادة</label>
+          <input type="text" id="editCourseName" name="course_name" required />
+        </div>
+
+        <div class="form-field">
+          <label for="editInstructor">اسم الدكتور (اختياري)</label>
+          <input type="text" id="editInstructor" name="instructor" placeholder="مثال: د. أحمد (أو اتركه فارغاً ليكون عام)" />
+        </div>
+
+        <div class="form-field">
+          <label for="editCategory">التصنيف</label>
+          <select id="editCategory" name="category">
+            <option value="slides">سلايدات المادة</option>
+            <option value="books">كتب / مراجع</option>
+            <option value="summaries">تلاخيص</option>
+            <option value="exams">فورمات / امتحانات سابقة</option>
+          </select>
+        </div>
+
+        <div class="form-field" id="editFilenameWrap" style="display:none;">
+          <label for="editNewFilename">اسم الملف الجديد (اختياري)</label>
+          <input type="text" id="editNewFilename" name="new_filename" />
+        </div>
+
+        <div class="form-field" id="editReplacementWrap" style="display:none;">
+          <label for="editReplacementFile">استبدال الملف بملف جديد (اختياري)</label>
+          <input type="file" id="editReplacementFile" name="replacement_file" accept=".pdf,.docx,.pptx,.txt" />
+        </div>
+
+        <button type="submit" class="btn-primary" id="editSubmitBtn" style="width:100%;">
+          {% if is_admin %}حفظ التعديل{% else %}إرسال التعديل للمراجعة{% endif %}
+        </button>
+        <div class="modal-msg" id="editMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const libSearch = document.getElementById("libSearch");
+    const noResults = document.getElementById("noSearchResults");
+    const suggestionsBox = document.getElementById("searchSuggestions");
+
+    const courseItems = Array.from(document.querySelectorAll(".course-card-row")).map((row) => {
+      const link = row.querySelector("a.course-card");
+      const title = (row.querySelector(".course-title")?.textContent || "").trim();
+      const searchable = (row.dataset.searchable || "").trim();
+      const tokens = searchable.split(/\s+/).filter(Boolean);
+      const extraTokens = Array.from(new Set(tokens.filter((t) => t.length >= 2 && !title.includes(t))));
+      return {
+        row,
+        title,
+        href: link ? link.getAttribute("href") : "",
+        hay: (title + " " + searchable).toLowerCase(),
+        extraTokens,
+      };
+    });
+
+    let activeSuggestionIndex = -1;
+    let currentSuggestions = [];
+
+    function applyCardFilter(rawQuery) {
+      const q = (rawQuery || "").trim().toLowerCase();
+      let visible = 0;
+      courseItems.forEach((item) => {
+        const match = !q || item.hay.includes(q);
+        item.row.style.display = match ? "" : "none";
+        if (match) visible += 1;
+      });
+      if (noResults) {
+        noResults.style.display = courseItems.length > 0 && visible === 0 ? "" : "none";
+      }
+    }
+
+    function closeSuggestions() {
+      activeSuggestionIndex = -1;
+      currentSuggestions = [];
+      if (suggestionsBox) {
+        suggestionsBox.classList.remove("open");
+        suggestionsBox.innerHTML = "";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSuggestions(rawQuery) {
+      if (!suggestionsBox) return;
+      const q = (rawQuery || "").trim().toLowerCase();
+      const list = [];
+      const seen = new Set();
+
+      if (!q) {
+        courseItems.slice(0, 6).forEach((item) => {
+          list.push({
+            label: item.title,
+            sub: "مادة متاحة",
+            tag: "فتح المادة",
+            action: () => {
+              if (item.href) window.location.href = item.href;
+            },
+          });
+        });
+      } else {
+        courseItems.forEach((item) => {
+          if (item.title.toLowerCase().includes(q)) {
+            const key = `course:${item.title}`;
+            if (!seen.has(key)) {
+              seen.add(key);
+              list.push({
+                label: item.title,
+                sub: "مادة",
+                tag: "فتح المادة",
+                action: () => {
+                  if (item.href) window.location.href = item.href;
+                },
+              });
+            }
+          }
+          item.extraTokens.forEach((tok) => {
+            if (tok.toLowerCase().includes(q) && list.length < 10) {
+              const key = `tok:${item.title}:${tok}`;
+              if (!seen.has(key)) {
+                seen.add(key);
+                list.push({
+                  label: tok,
+                  sub: item.title,
+                  tag: "تصفية",
+                  action: () => {
+                    libSearch.value = tok;
+                    applyCardFilter(tok);
+                    closeSuggestions();
+                  },
+                });
+              }
+            }
+          });
+        });
+      }
+
+      currentSuggestions = list.slice(0, 8);
+      activeSuggestionIndex = -1;
+
+      if (!currentSuggestions.length) {
+        closeSuggestions();
+        return;
+      }
+
+      suggestionsBox.innerHTML = currentSuggestions
+        .map(
+          (s, idx) => `
+            <button type="button" class="suggestion-item" data-idx="${idx}" role="option">
+              <span><strong>${escapeHtml(s.label)}</strong> <span class="suggestion-sub">• ${escapeHtml(s.sub)}</span></span>
+              <span class="suggestion-tag">${escapeHtml(s.tag)}</span>
+            </button>
+          `
+        )
+        .join("");
+
+      suggestionsBox.querySelectorAll(".suggestion-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          if (currentSuggestions[idx]) currentSuggestions[idx].action();
+        });
+      });
+
+      suggestionsBox.classList.add("open");
+    }
+
+    if (libSearch) {
+      libSearch.addEventListener("input", (e) => {
+        const val = e.target.value;
+        applyCardFilter(val);
+        renderSuggestions(val);
+      });
+
+      libSearch.addEventListener("focus", () => {
+        renderSuggestions(libSearch.value);
+      });
+
+      libSearch.addEventListener("keydown", (e) => {
+        if (!suggestionsBox?.classList.contains("open")) return;
+        const btns = Array.from(suggestionsBox.querySelectorAll(".suggestion-item"));
+        if (!btns.length) return;
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          activeSuggestionIndex = (activeSuggestionIndex + 1) % btns.length;
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          activeSuggestionIndex = (activeSuggestionIndex - 1 + btns.length) % btns.length;
+        } else if (e.key === "Enter" && activeSuggestionIndex >= 0) {
+          e.preventDefault();
+          currentSuggestions[activeSuggestionIndex]?.action();
+          return;
+        } else if (e.key === "Escape") {
+          closeSuggestions();
+          return;
+        } else {
+          return;
+        }
+
+        btns.forEach((b, i) => b.classList.toggle("active", i === activeSuggestionIndex));
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-box")) closeSuggestions();
+      });
+    }
+
+    const modal = document.getElementById("suggestModal");
+    const openBtn = document.getElementById("openSuggestModal");
+    const closeBtn = document.getElementById("closeSuggestModal");
+    const existingCourse = document.getElementById("existingCourse");
+    const newCourseWrap = document.getElementById("newCourseWrap");
+    const suggestForm = document.getElementById("suggestForm");
+    const suggestMsg = document.getElementById("suggestMsg");
+    const suggestSubmitBtn = document.getElementById("suggestSubmitBtn");
+
+    function toggleNewCourseField() {
+      if (!existingCourse || !newCourseWrap) return;
+      newCourseWrap.style.display = existingCourse.value === "__new__" ? "block" : "none";
+    }
+    if (openBtn && modal) {
+      openBtn.addEventListener("click", () => {
+        toggleNewCourseField();
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      });
+    }
+    if (closeBtn && modal) {
+      closeBtn.addEventListener("click", () => {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      });
+    }
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+          modal.classList.remove("open");
+          modal.setAttribute("aria-hidden", "true");
+        }
+      });
+    }
+    if (existingCourse) existingCourse.addEventListener("change", toggleNewCourseField);
+
+    if (suggestForm) {
+      suggestForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        suggestMsg.className = "modal-msg";
+        suggestMsg.textContent = "";
+        suggestSubmitBtn.disabled = true;
+        try {
+          const res = await fetch(suggestForm.action, { method: "POST", body: new FormData(suggestForm) });
+          const data = await res.json();
+          if (!res.ok) {
+            suggestMsg.className = "modal-msg err";
+            suggestMsg.textContent = data.error || "تعذر إرسال الملفات.";
+          } else {
+            suggestMsg.className = "modal-msg ok";
+            suggestMsg.textContent = data.message || "تم إرسال الملفات للمراجعة.";
+            suggestForm.reset();
+            toggleNewCourseField();
+          }
+        } catch {
+          suggestMsg.className = "modal-msg err";
+          suggestMsg.textContent = "حدث خطأ في الاتصال بالخادم.";
+        } finally {
+          suggestSubmitBtn.disabled = false;
+        }
+      });
+    }
+
+    const editModal = document.getElementById("editModal");
+    const closeEditBtn = document.getElementById("closeEditModal");
+    const editForm = document.getElementById("editForm");
+    const editMsg = document.getElementById("editMsg");
+    const editSubmitBtn = document.getElementById("editSubmitBtn");
+
+    document.querySelectorAll(".open-edit-modal").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hasFile = Boolean(btn.dataset.filename);
+        document.getElementById("editOriginalCourse").value = btn.dataset.course || "";
+        document.getElementById("editOriginalCategory").value = btn.dataset.category || "slides";
+        document.getElementById("editOriginalFilename").value = btn.dataset.filename || "";
+        document.getElementById("editCourseName").value = btn.dataset.course || "";
+        document.getElementById("editInstructor").value = btn.dataset.instructor === "عام" ? "" : (btn.dataset.instructor || "");
+        document.getElementById("editCategory").value = btn.dataset.category || "slides";
+        document.getElementById("editNewFilename").value = btn.dataset.filename || "";
+        document.getElementById("editFilenameWrap").style.display = hasFile ? "block" : "none";
+        document.getElementById("editReplacementWrap").style.display = hasFile ? "block" : "none";
+        const replInput = document.getElementById("editReplacementFile");
+        if (replInput) replInput.value = "";
+        editMsg.className = "modal-msg";
+        editMsg.textContent = "";
+        editModal.classList.add("open");
+        editModal.setAttribute("aria-hidden", "false");
+      });
+    });
+
+    if (closeEditBtn && editModal) {
+      closeEditBtn.addEventListener("click", () => {
+        editModal.classList.remove("open");
+        editModal.setAttribute("aria-hidden", "true");
+      });
+    }
+    if (editModal) {
+      editModal.addEventListener("click", (e) => {
+        if (e.target === editModal) {
+          editModal.classList.remove("open");
+          editModal.setAttribute("aria-hidden", "true");
+        }
+      });
+    }
+    if (editForm) {
+      editForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        editMsg.className = "modal-msg";
+        editMsg.textContent = "";
+        editSubmitBtn.disabled = true;
+        try {
+          const res = await fetch(editForm.action, { method: "POST", body: new FormData(editForm) });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            editMsg.className = "modal-msg err";
+            editMsg.textContent = data.error || "تعذر إرسال التعديل.";
+          } else {
+            editMsg.className = "modal-msg ok";
+            editMsg.textContent = data.message || "تم حفظ التعديل / إرساله للمراجعة.";
+          }
+        } catch {
+          editMsg.className = "modal-msg err";
+          editMsg.textContent = "حدث خطأ في الاتصال بالخادم.";
+        } finally {
+          editSubmitBtn.disabled = false;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

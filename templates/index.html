@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamsMate | MME</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <meta name="theme-color" content="#38bdf8" />
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg: radial-gradient(circle at top, #0c1f35 0%, #050b14 60%, #02050a 100%);
+      --card-bg: rgba(8, 18, 34, 0.85);
+      --box-bg: rgba(15, 29, 50, 0.55);
+      --result-bg: rgba(3, 9, 20, 0.85);
+      --text: #e6f1ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: #67e8f9;
+      --accent-title: #7dd3fc;
+      --border: rgba(56, 189, 248, 0.45);
+      --border-soft: rgba(56, 189, 248, 0.3);
+      --shadow: rgba(56, 189, 248, 0.14);
+      --btn-grad: linear-gradient(135deg, #0284c7, #06b6d4);
+      --dl-bg: rgba(12, 42, 70, 0.8);
+      --pill-bg: rgba(15, 29, 50, 0.75);
+    }
+
+    [data-theme="light"] {
+      --bg: linear-gradient(180deg, #f0f9ff 0%, #e2e8f0 100%);
+      --card-bg: #ffffff;
+      --box-bg: #f8fafc;
+      --result-bg: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: #0369a1;
+      --accent-title: #0c4a6e;
+      --border: #bae6fd;
+      --border-soft: #cbd5e1;
+      --shadow: rgba(2, 132, 199, 0.12);
+      --btn-grad: linear-gradient(135deg, #0284c7, #0ea5e9);
+      --dl-bg: #e0f2fe;
+      --pill-bg: #f1f5f9;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2.5px) scale(1.14) rotate(-6deg); }
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { box-shadow: 0 0 12px var(--shadow); }
+      50% { box-shadow: 0 0 22px var(--shadow); }
+    }
+
+    .icon-anim {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      background: var(--card-bg);
+      color: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      margin-inline-end: auto;
+      box-shadow: 0 0 12px var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-link:hover {
+      transform: translateY(-1px);
+      color: #ffffff;
+      background: var(--btn-grad);
+    }
+
+    .nav-link:hover .icon-anim {
+      animation: iconFloat 0.6s ease-in-out infinite;
+    }
+
+    .control-select {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 0 12px var(--shadow);
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .control-select:hover {
+      transform: translateY(-1px);
+    }
+
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 0.84rem;
+      color: var(--text);
+      box-shadow: 0 0 12px var(--shadow);
+    }
+
+    .color-picker-wrap input[type="color"] {
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 2.3rem;
+      color: var(--accent-soft);
+      text-shadow: 0 0 16px var(--shadow);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 980px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 0 28px var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .upload-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 10px;
+    }
+
+    .upload-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      background: var(--box-bg);
+    }
+
+    .upload-box label {
+      display: block;
+      font-weight: 600;
+      color: var(--accent-title);
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+    }
+
+    .upload-box input[type="file"] {
+      width: 100%;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .library-select {
+      width: 100%;
+      background: var(--result-bg);
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .picker-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .materials-checklist {
+      display: none;
+      max-height: 150px;
+      overflow-y: auto;
+      background: var(--result-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .materials-checklist.active {
+      display: block;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 4px;
+      font-size: 0.85rem;
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.14);
+      cursor: pointer;
+    }
+
+    .check-item:last-child {
+      border-bottom: none;
+    }
+
+    .check-tag {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .check-name {
+      direction: ltr;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .checklist-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .materials-toggle-btn {
+      background: none;
+      border: none;
+      color: var(--accent-soft);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: underline;
+      padding: 0;
+    }
+
+    .link-mini {
+      background: none;
+      border: none;
+      color: var(--accent-soft);
+      cursor: pointer;
+      font-size: 0.78rem;
+      text-decoration: underline;
+    }
+
+    .selected-materials-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--result-bg);
+      border: 1px solid var(--border-soft);
+    }
+
+    .selected-materials-bar.has-items {
+      display: flex;
+    }
+
+    .selected-material-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--dl-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      max-width: 100%;
+    }
+
+    .selected-material-chip span {
+      unicode-bidi: isolate;
+      direction: ltr;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .selected-material-chip button {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0 2px;
+      font-weight: bold;
+    }
+
+    .or-divider {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 4px 0 10px;
+    }
+
+    .btn-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .analyze-btn {
+      width: auto;
+      min-width: 260px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 32px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--text);
+      background: var(--dl-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 0 14px var(--shadow);
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .analyze-btn:hover {
+      color: #ffffff;
+      background: var(--btn-grad);
+      box-shadow: 0 0 22px var(--shadow);
+      transform: translateY(-1px);
+    }
+
+    .analyze-btn:hover .icon-anim {
+      animation: iconFloat 0.65s ease-in-out infinite;
+    }
+
+    .analyze-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .secondary-btn {
+      padding: 12px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--dl-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 0 14px var(--shadow);
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      color: #ffffff;
+      background: var(--btn-grad);
+      box-shadow: 0 0 22px var(--shadow);
+      transform: translateY(-1px);
+    }
+
+    .secondary-btn:hover .icon-anim {
+      animation: iconFloat 0.6s ease-in-out infinite;
+    }
+
+    .contribute-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .is-loading .spinner {
+      display: inline-block;
+    }
+
+    .status {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.95rem;
+      min-height: 22px;
+    }
+
+    .status.error { color: #ef4444; }
+    .status.loading { color: var(--accent-soft); }
+    .status.success { color: #4ade80; }
+
+    .result-section { display: none; }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .result-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .result-section h2,
+    .rag-section h2 {
+      color: var(--accent);
+      font-size: 1.35rem;
+      margin-bottom: 0;
+    }
+
+    .rag-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .copy-btn {
+      background: var(--dl-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 12px var(--shadow);
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      color: #ffffff;
+      background: var(--btn-grad);
+      box-shadow: 0 0 20px var(--shadow);
+      transform: translateY(-1px);
+    }
+
+    .copy-btn:hover .icon-anim {
+      animation: iconFloat 0.6s ease-in-out infinite;
+    }
+
+    #toggleResultBtn.is-collapsed {
+      animation: pulseSoft 2s ease-in-out infinite;
+    }
+
+    .result-box {
+      background: var(--result-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 20px 22px;
+      max-height: 520px;
+      overflow-y: auto;
+      line-height: 1.95;
+      font-size: 0.98rem;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    .rank-card {
+      background: var(--box-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .rank-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      color: var(--accent-title);
+    }
+
+    .res-summary { color: var(--accent-title); font-weight: bold; font-size: 1.05rem; margin-bottom: 8px; unicode-bidi: plaintext; }
+    .res-question { color: var(--accent); font-weight: bold; font-size: 1.15rem; margin-top: 12px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); unicode-bidi: plaintext; }
+    .res-label { color: var(--accent-soft); font-weight: bold; margin-inline-end: 6px; }
+    .res-line { margin-bottom: 8px; unicode-bidi: plaintext; }
+
+    .question-divider {
+      border: none;
+      height: 1px;
+      width: 75%;
+      background: linear-gradient(to left, transparent, rgba(255, 255, 255, 0.35), transparent);
+      margin: 24px auto;
+      display: block;
+    }
+
+    [data-theme="light"] .question-divider {
+      background: linear-gradient(to left, transparent, rgba(15, 23, 42, 0.25), transparent);
+    }
+
+    .download-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .dl-btn {
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--dl-bg);
+      border: 1px solid var(--border);
+      box-shadow: 0 0 12px var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dl-btn:hover {
+      color: #ffffff;
+      background: var(--btn-grad);
+      box-shadow: 0 0 20px var(--shadow);
+      transform: translateY(-1px);
+    }
+
+    .dl-btn:hover .icon-anim {
+      animation: iconFloat 0.6s ease-in-out infinite;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card { max-width: 470px; width: 100%; margin: 0; position: relative; }
+    .modal-close { position: absolute; top: 14px; inset-inline-end: 14px; }
+
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--result-bg);
+      color: var(--text);
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    footer {
+      width: fit-content;
+      max-width: 96%;
+      margin: 24px auto 0;
+      padding: 14px 32px;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      background: var(--card-bg);
+      box-shadow: 0 0 22px var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 44px;
+    }
+
+    .footer-brand { display: flex; align-items: center; gap: 12px; }
+    .footer-brand img { width: 44px; height: 44px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+    .footer-brand-text { line-height: 1.45; font-size: 0.92rem; }
+    .footer-brand-text strong { color: var(--accent-title); display: block; }
+    .footer-brand-text span { color: var(--muted); font-size: 0.85rem; }
+    .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      direction: ltr;
+      transition: filter 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .pill-link:hover {
+      color: #ffffff;
+      background: var(--btn-grad);
+      border-color: var(--accent-soft);
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .pill-link svg { width: 17px; height: 17px; flex-shrink: 0; transition: transform 0.25s ease; }
+    .pill-link:hover svg { animation: iconFloat 0.65s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="/library" class="nav-link"><span class="icon-anim" aria-hidden="true">📚</span><span>مكتبة المواد والفورمات</span></a>
+    <span id="em-saved-indicator" class="nav-link" style="margin-inline-end:0;" hidden><span class="icon-anim" aria-hidden="true">💾</span><span>محفوظ بدون نت</span></span>
+    <button type="button" id="em-install-btn" class="control-select" hidden>تثبيت التطبيق</button>
+
+    <select id="langSelect" class="control-select" aria-label="Language">
+      <option value="ar">العربية</option>
+      <option value="en">English</option>
+    </select>
+
+    <select id="themeSelect" class="control-select" aria-label="Theme">
+      <option value="auto">حسب الجهاز</option>
+      <option value="dark">داكن</option>
+      <option value="light">فاتح</option>
+    </select>
+
+    <label class="color-picker-wrap" title="اختيار لون الثيم">
+      <span id="colorLabel">لون</span>
+      <input type="color" id="accentPicker" value="#38bdf8" />
+    </label>
+  </div>
+
+  <header>
+    <h1>ExamsMate</h1>
+    <p id="subtitleText">ارفع الفورم ومادة المساق لفلترة الأسئلة المحذوفة وتصحيح الحلول تلقائياً</p>
+  </header>
+
+  <main class="card">
+    <form id="analyzeForm">
+      <div class="upload-grid">
+        <div class="upload-box">
+          <label id="materialLabel" for="library_course">1. حدّد المادة ثم اختر الكتاب أو شابتر معيّن</label>
+          <div class="picker-row">
+            <select id="library_course" name="library_course" class="library-select" style="margin-bottom:0;">
+              <option value="">-- اختر المادة --</option>
+              {% for c in library_courses %}
+                <option value="{{ c.course }}" {% if c.course == preselect_course %}selected{% endif %}>{{ c.course }}</option>
+              {% endfor %}
+            </select>
+            <select id="library_kind" name="library_kind" class="library-select" style="margin-bottom:0;">
+              <option value="all">الكل (كتاب + سلايدات)</option>
+              <option value="books">الكتاب فقط</option>
+              <option value="slides">السلايدات فقط</option>
+            </select>
+          </div>
+
+          <div id="materialsMeta" class="checklist-meta" style="display:none;">
+            <button type="button" id="toggleChecklistBtn" class="materials-toggle-btn">
+              <span id="materialsCount">0 ملف محدد</span>
+            </button>
+            <div>
+              <button type="button" id="selectAllMatBtn" class="link-mini">تحديد الكل</button>
+              <button type="button" id="clearMatBtn" class="link-mini" style="margin-inline-start:6px;">إلغاء</button>
+            </div>
+          </div>
+
+          <div id="materialsChecklist" class="materials-checklist"></div>
+          <div id="selectedMaterialsBar" class="selected-materials-bar" aria-live="polite"></div>
+
+          <div class="or-divider">— أو ارفع ملفات السلايدات/الكتاب يدوياً —</div>
+          <input type="file" id="material_files" name="material_files" accept=".pdf,.docx,.pptx,.txt" multiple />
+        </div>
+
+        <div class="upload-box">
+          <label id="examLabel" for="library_exam">2. اختر فورم من المكتبة أو ارفع فورم الامتحان</label>
+          <select id="library_exam" name="library_exam" class="library-select">
+            <option value="">-- اختر فورم جاهز من المكتبة (اختياري) --</option>
+          </select>
+          <div class="or-divider">— أو ارفع ملف الفورم أو الصور يدوياً —</div>
+          <input type="file" id="exam_file" name="exam_files" accept=".pdf,.docx,.pptx,.txt,.png,.jpg,.jpeg,.webp" multiple />
+        </div>
+      </div>
+
+      <div class="btn-wrap">
+        <button type="submit" id="submitBtn" class="analyze-btn">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="icon-anim" aria-hidden="true">⚡</span>
+          <span id="submitBtnText">تحليل الفورم واستخراج الحل الصحيح</span>
+        </button>
+        <button type="button" id="rankBatchBtn" class="secondary-btn"><span class="icon-anim" aria-hidden="true">📊</span><span>تقييم / ترتيب الفورمات</span></button>
+        <button type="button" id="summarizeBtn" class="secondary-btn"><span class="icon-anim" aria-hidden="true">📝</span><span>تلخيص المحدد فقط</span></button>
+        <button type="button" id="resetAllBtn" class="secondary-btn"><span class="icon-anim" aria-hidden="true">🔄</span><span>إعادة من جديد</span></button>
+      </div>
+
+      <div class="contribute-wrap">
+        <button type="button" id="openContributeBtn" class="copy-btn"><span class="icon-anim" aria-hidden="true">➕</span><span>ساهم بإضافة سلايدات أو كتاب أو فورم للمكتبة</span></button>
+      </div>
+
+      <div id="statusMsg" class="status"></div>
+    </form>
+  </main>
+
+  <section id="resultSection" class="card result-section">
+    <div class="result-header">
+      <h2 id="resultHeading">النتيجة والتحليل</h2>
+      <div class="result-actions">
+        <button type="button" id="toggleResultBtn" class="copy-btn" aria-expanded="true">
+          <span class="icon-anim" aria-hidden="true">🙈</span>
+          <span id="toggleResultText">إخفاء النتيجة</span>
+        </button>
+        <button type="button" id="copyBtn" class="copy-btn"><span class="icon-anim" aria-hidden="true">📋</span><span>نسخ النتيجة</span></button>
+      </div>
+    </div>
+    <div id="batchRankSummary" style="display:none; margin-bottom:14px;"></div>
+    <div id="resultBox" class="result-box"></div>
+    <div class="download-row">
+      <a id="dlDocx" class="dl-btn" href="/download/docx"><span class="icon-anim" aria-hidden="true">📄</span><span>تحميل الملف (.docx Word)</span></a>
+      <a id="dlPdf" class="dl-btn" href="/download/pdf"><span class="icon-anim" aria-hidden="true">📕</span><span>تحميل الملف (PDF)</span></a>
+      <a id="dlTxt" class="dl-btn" href="/download/txt"><span class="icon-anim" aria-hidden="true">📃</span><span>تحميل الملف (TXT)</span></a>
+    </div>
+  </section>
+
+  <section id="ragSection" class="card rag-section">
+    <div class="result-header">
+      <h2>شات RAG للملفات</h2>
+      <a
+        href="https://rag-chat-6b3rcxrvftpamzjo2ppvpp.streamlit.app/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="copy-btn"
+      ><span class="icon-anim" aria-hidden="true">↗️</span><span>فتح في تبويب جديد</span></a>
+    </div>
+    <p class="rag-sub">بسبب قيود التضمين في Streamlit Cloud، يفتح الشات في تبويب مستقل لتجنب خطأ إعادة التوجيه.</p>
+  </section>
+
+  <div id="contributeModal" class="modal-overlay">
+    <div class="card modal-card">
+      <button type="button" id="closeContributeBtn" class="copy-btn modal-close">✕</button>
+      <h2 style="color:var(--accent); margin-bottom:10px;">ساهم بإضافة ملف للمكتبة</h2>
+      <p style="color:var(--muted); font-size:0.88rem; margin-bottom:14px;">اختر المادة من القائمة لمنع التكرار. تُرسل الملفات للمراجعة وتظهر بعد موافقة الأدمن.</p>
+      <form id="contributeForm">
+        <select id="existingCourseSelect" name="existing_course" class="modal-input" required>
+          <option value="">-- اختر المادة --</option>
+          {% for c in library_courses %}
+            <option value="{{ c.course }}">{{ c.course }}</option>
+          {% endfor %}
+          <option value="__new__">+ مادة جديدة غير موجودة بالقائمة</option>
+        </select>
+        <input type="text" id="newCourseInput" name="new_course_name" class="modal-input" placeholder="اكتب اسم المادة الجديدة (مثال: Calculus 1)" style="display:none;" />
+        <input
+          type="text"
+          id="suggestInstructor"
+          name="instructor"
+          class="modal-input"
+          placeholder="اسم الدكتور (اختياري - مثال: د. أحمد)"
+          autocomplete="off"
+        />
+        <select name="category" class="modal-input" required>
+          <option value="slides">سلايدات المادة</option>
+          <option value="books">كتاب / مرجع المادة</option>
+          <option value="exams">فورم / امتحان سابق</option>
+        </select>
+        <input type="file" name="files" accept=".pdf,.docx,.pptx,.txt" multiple required style="width:100%; color:var(--text); margin-bottom:14px;" />
+        <button type="submit" class="analyze-btn" style="margin:0; width:100%;">إرسال للمراجعة</button>
+        <div id="contribStatus" class="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-brand">
+      <img src="{{ url_for('static', filename='mme-logo.jpg') }}" alt="MME Logo" />
+      <div class="footer-brand-text">
+        <strong id="footerTitle">واجهت مشكلة أو عندك اقتراح؟</strong>
+        <span id="footerSub">تواصل مع فريق MME</span>
+      </div>
+    </div>
+
+    <div class="footer-links">
+      <a class="pill-link" href="https://instagram.com/mme_bzu" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+        </svg>
+        <span>@mme_bzu</span>
+      </a>
+      <a class="pill-link" href="https://mail.google.com/mail/?view=cm&fs=1&to=mmeteam.bzu@gmail.com" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+        </svg>
+        <span>mmeteam.bzu@gmail.com</span>
+      </a>
+    </div>
+  </footer>
+
+  <script id="libraryDataJson" type="application/json">{{ (library_courses or []) | tojson }}</script>
+  <script id="preselectExamJson" type="application/json">{{ (preselect_exam or "") | tojson }}</script>
+  <script src="/static/pwa-examsmate.js" defer></script>
+  <script>
+    function readJsonScript(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      try {
+        return JSON.parse(el.textContent || "null") ?? fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    const LIBRARY_DATA = readJsonScript("libraryDataJson", []);
+    const PRESELECT_EXAM = readJsonScript("preselectExamJson", "");
+
+    const translations = {
+      ar: {
+        dir: "rtl",
+        subtitle: "ارفع الفورم ومادة المساق لفلترة الأسئلة المحذوفة وتصحيح الحلول تلقائياً",
+        examLabel: "2. اختر فورم من المكتبة أو ارفع فورم الامتحان",
+        materialLabel: "1. حدّد المادة ثم اختر الكتاب أو شابتر معيّن",
+        submitBtn: "تحليل الفورم واستخراج الحل الصحيح",
+        loading: "جاري تحليل الفورم ومقارنته بمادة المساق...",
+        errorDefault: "حدث خطأ غير متوقع.",
+        resultHeading: "النتيجة والتحليل",
+        dlDocx: "تحميل الملف (.docx Word)",
+        dlPdf: "تحميل الملف (PDF)",
+        dlTxt: "تحميل الملف (TXT)",
+        footerTitle: "واجهت مشكلة أو عندك اقتراح؟",
+        footerSub: "تواصل مع فريق MME",
+        colorLabel: "لون",
+        hideResult: "إخفاء النتيجة",
+        showResult: "إظهار النتيجة",
+        themes: { auto: "حسب الجهاز", dark: "داكن", light: "فاتح" },
+      },
+      en: {
+        dir: "ltr",
+        subtitle: "Upload the exam form and course material to filter out removed questions and fix answers automatically",
+        examLabel: "2. Select an Exam Form from Library or Upload",
+        materialLabel: "1. Select Course, then Choose Book or Chapters",
+        submitBtn: "Analyze Form & Extract Correct Answers",
+        loading: "Analyzing form and comparing with course material...",
+        errorDefault: "An unexpected error occurred.",
+        resultHeading: "Analysis & Results",
+        dlDocx: "Download (.docx Word)",
+        dlPdf: "Download (PDF)",
+        dlTxt: "Download (TXT)",
+        footerTitle: "Faced an issue or have a suggestion?",
+        footerSub: "Contact the MME team",
+        colorLabel: "Color",
+        hideResult: "Hide Result",
+        showResult: "Show Result",
+        themes: { auto: "System", dark: "Dark", light: "Light" },
+      },
+    };
+
+    const courseSelect = document.getElementById("library_course");
+    const kindSelect = document.getElementById("library_kind");
+    const examSelect = document.getElementById("library_exam");
+    const examFileInput = document.getElementById("exam_file");
+    const materialFileInput = document.getElementById("material_files");
+    const checklistEl = document.getElementById("materialsChecklist");
+    const toggleChecklistBtn = document.getElementById("toggleChecklistBtn");
+    const materialBoxEl = courseSelect.closest(".upload-box");
+    const selectedBarEl = document.getElementById("selectedMaterialsBar");
+    const metaEl = document.getElementById("materialsMeta");
+    const countEl = document.getElementById("materialsCount");
+    const langSelect = document.getElementById("langSelect");
+    const themeSelect = document.getElementById("themeSelect");
+    const accentPicker = document.getElementById("accentPicker");
+    const form = document.getElementById("analyzeForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const rankBatchBtn = document.getElementById("rankBatchBtn");
+    const summarizeBtn = document.getElementById("summarizeBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const resultSection = document.getElementById("resultSection");
+    const batchRankSummary = document.getElementById("batchRankSummary");
+    const resultBox = document.getElementById("resultBox");
+    const downloadRow = document.querySelector(".download-row");
+    const toggleResultBtn = document.getElementById("toggleResultBtn");
+    const toggleResultText = document.getElementById("toggleResultText");
+    const mediaDark = window.matchMedia("(prefers-color-scheme: dark)");
+    let lastPlainResult = "";
+    let isResultCollapsed = false;
+
+    function openMaterialsChecklist() {
+      if (checklistEl.children.length > 0) {
+        checklistEl.classList.add("active");
+      }
+    }
+
+    function closeMaterialsChecklist() {
+      checklistEl.classList.remove("active");
+    }
+
+    toggleChecklistBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      checklistEl.classList.toggle("active");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!materialBoxEl) return;
+      if (!materialBoxEl.contains(e.target)) {
+        closeMaterialsChecklist();
+      }
+    });
+
+    function syncSelectedMaterialsChips() {
+      if (!selectedBarEl) return;
+      const checkedBoxes = Array.from(
+        checklistEl.querySelectorAll('input[type="checkbox"]:checked')
+      );
+
+      if (!checkedBoxes.length) {
+        selectedBarEl.classList.remove("has-items");
+        selectedBarEl.innerHTML = "";
+        return;
+      }
+
+      selectedBarEl.classList.add("has-items");
+      selectedBarEl.innerHTML = "";
+
+      checkedBoxes.forEach((cb) => {
+        const tagText = cb.dataset.tag || "";
+        const nameText = cb.dataset.name || cb.value;
+        const chip = document.createElement("span");
+        chip.className = "selected-material-chip";
+
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = tagText ? `${tagText}: ${nameText}` : nameText;
+        labelSpan.title = labelSpan.textContent;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.textContent = "×";
+        removeBtn.setAttribute("aria-label", `إزالة ${nameText}`);
+        removeBtn.addEventListener("click", () => {
+          cb.checked = false;
+          updateSelectedCount();
+          syncSelectedMaterialsChips();
+          clearCurrentOutput(false);
+        });
+
+        chip.append(labelSpan, removeBtn);
+        selectedBarEl.appendChild(chip);
+      });
+    }
+
+    function syncResultVisibility() {
+      const hasBatch = batchRankSummary.innerHTML.trim().length > 0;
+      if (isResultCollapsed) {
+        batchRankSummary.style.display = "none";
+        resultBox.style.display = "none";
+        downloadRow.style.display = "none";
+        toggleResultBtn.classList.add("is-collapsed");
+        toggleResultBtn.setAttribute("aria-expanded", "false");
+        toggleResultBtn.querySelector(".icon-anim").textContent = "👁️";
+        toggleResultText.textContent = (translations[langSelect.value] || translations.ar).showResult;
+      } else {
+        batchRankSummary.style.display = hasBatch ? "block" : "none";
+        resultBox.style.display = hasBatch ? "none" : "block";
+        downloadRow.style.display = hasBatch ? "none" : "flex";
+        toggleResultBtn.classList.remove("is-collapsed");
+        toggleResultBtn.setAttribute("aria-expanded", "true");
+        toggleResultBtn.querySelector(".icon-anim").textContent = "🙈";
+        toggleResultText.textContent = (translations[langSelect.value] || translations.ar).hideResult;
+      }
+    }
+
+    toggleResultBtn.addEventListener("click", () => {
+      isResultCollapsed = !isResultCollapsed;
+      syncResultVisibility();
+    });
+
+    function clearCurrentOutput(keepStatus = false) {
+      lastPlainResult = "";
+      isResultCollapsed = false;
+      batchRankSummary.innerHTML = "";
+      batchRankSummary.style.display = "none";
+      resultBox.innerHTML = "";
+      resultBox.style.display = "none";
+      downloadRow.style.display = "none";
+      resultSection.style.display = "none";
+      setDownloadLinks("");
+      if (!keepStatus) {
+        statusMsg.className = "status";
+        statusMsg.textContent = "";
+      }
+    }
+
+    function populateExamDropdown(courseName = "", selectedExam = "") {
+      examSelect.innerHTML = '<option value="">-- اختر فورم جاهز من المكتبة (اختياري) --</option>';
+      const courses = courseName
+        ? (LIBRARY_DATA || []).filter(c => c.course === courseName)
+        : (LIBRARY_DATA || []);
+
+      courses.forEach(c => {
+        (c.exams || []).forEach(ex => {
+          const opt = document.createElement("option");
+          opt.value = courseName ? ex : `${c.course}::${ex}`;
+          opt.textContent = courseName ? ex : `${c.course} — ${ex}`;
+          if (selectedExam && (ex === selectedExam || opt.value === selectedExam)) {
+            opt.selected = true;
+          }
+          examSelect.appendChild(opt);
+        });
+      });
+    }
+
+    function resetEverything() {
+      courseSelect.value = "";
+      kindSelect.value = "all";
+      populateExamDropdown("");
+      checklistEl.innerHTML = "";
+      closeMaterialsChecklist();
+      selectedBarEl.innerHTML = "";
+      selectedBarEl.classList.remove("has-items");
+      metaEl.style.display = "none";
+      examFileInput.value = "";
+      materialFileInput.value = "";
+      clearCurrentOutput(false);
+    }
+
+    function updateSelectedCount() {
+      const checked = checklistEl.querySelectorAll('input[type="checkbox"]:checked').length;
+      const total = checklistEl.querySelectorAll('input[type="checkbox"]').length;
+      countEl.textContent = checked ? `${checked} من ${total} محدد` : `الكل تلقائياً (${total} متاح)`;
+    }
+
+    function renderCoursePicker(courseName, selectedExam = "") {
+      populateExamDropdown(courseName, selectedExam);
+      checklistEl.innerHTML = "";
+      closeMaterialsChecklist();
+      selectedBarEl.innerHTML = "";
+      selectedBarEl.classList.remove("has-items");
+      metaEl.style.display = "none";
+
+      const found = (LIBRARY_DATA || []).find(c => c.course === courseName);
+      if (!found) return;
+
+      const kind = kindSelect.value;
+      const entries = [];
+      if (kind === "all" || kind === "books") {
+        (found.books || []).forEach(f => entries.push({ cat: "books", label: "كتاب", name: f }));
+      }
+      if (kind === "all" || kind === "slides") {
+        (found.slides || []).forEach(f => entries.push({ cat: "slides", label: "سلايد", name: f }));
+      }
+
+      if (!entries.length) {
+        checklistEl.innerHTML = '<div style="color:var(--muted); font-size:0.84rem; padding:4px;">لا توجد ملفات ضمن هذا النوع.</div>';
+        openMaterialsChecklist();
+        return;
+      }
+
+      entries.forEach(item => {
+        const lbl = document.createElement("label");
+        lbl.className = "check-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.name = "library_materials";
+        cb.value = `${item.cat}:${item.name}`;
+        cb.dataset.tag = item.label;
+        cb.dataset.name = item.name;
+        cb.addEventListener("change", () => {
+          updateSelectedCount();
+          syncSelectedMaterialsChips();
+          clearCurrentOutput(false);
+        });
+
+        const tag = document.createElement("span");
+        tag.className = "check-tag";
+        tag.textContent = item.label;
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "check-name";
+        nameSpan.textContent = item.name;
+        nameSpan.title = item.name;
+
+        lbl.append(cb, tag, nameSpan);
+        checklistEl.appendChild(lbl);
+      });
+
+      openMaterialsChecklist();
+      metaEl.style.display = "flex";
+      updateSelectedCount();
+      syncSelectedMaterialsChips();
+    }
+
+    document.getElementById("selectAllMatBtn").addEventListener("click", () => {
+      checklistEl.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
+      updateSelectedCount();
+      syncSelectedMaterialsChips();
+      clearCurrentOutput(false);
+    });
+    document.getElementById("clearMatBtn").addEventListener("click", () => {
+      checklistEl.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+      updateSelectedCount();
+      syncSelectedMaterialsChips();
+      clearCurrentOutput(false);
+    });
+
+    populateExamDropdown(courseSelect.value, PRESELECT_EXAM);
+    if (courseSelect.value) renderCoursePicker(courseSelect.value, PRESELECT_EXAM);
+
+    courseSelect.addEventListener("change", () => {
+      clearCurrentOutput(false);
+      renderCoursePicker(courseSelect.value);
+    });
+    kindSelect.addEventListener("change", () => {
+      clearCurrentOutput(false);
+      renderCoursePicker(courseSelect.value, examSelect.value);
+    });
+    examSelect.addEventListener("change", () => clearCurrentOutput(false));
+    examFileInput.addEventListener("change", () => clearCurrentOutput(false));
+    materialFileInput.addEventListener("change", () => clearCurrentOutput(false));
+    resetAllBtn.addEventListener("click", resetEverything);
+
+    function applyLanguage(lang) {
+      const t = translations[lang] || translations.ar;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+
+      document.getElementById("subtitleText").textContent = t.subtitle;
+      document.getElementById("examLabel").textContent = t.examLabel;
+      document.getElementById("materialLabel").textContent = t.materialLabel;
+      document.getElementById("submitBtnText").textContent = t.submitBtn;
+      document.getElementById("resultHeading").textContent = t.resultHeading;
+      document.getElementById("dlDocx").lastElementChild.textContent = t.dlDocx;
+      document.getElementById("dlPdf").lastElementChild.textContent = t.dlPdf;
+      document.getElementById("dlTxt").lastElementChild.textContent = t.dlTxt;
+      document.getElementById("footerTitle").textContent = t.footerTitle;
+      document.getElementById("footerSub").textContent = t.footerSub;
+      document.getElementById("colorLabel").textContent = t.colorLabel;
+      toggleResultText.textContent = isResultCollapsed ? t.showResult : t.hideResult;
+
+      Array.from(themeSelect.options).forEach((opt) => {
+        if (t.themes[opt.value]) opt.textContent = t.themes[opt.value];
+      });
+
+      localStorage.setItem("examsmate_lang", lang);
+    }
+
+    function applyTheme(mode) {
+      const resolved = mode === "auto" ? (mediaDark.matches ? "dark" : "light") : mode;
+      document.documentElement.setAttribute("data-theme", resolved);
+      localStorage.setItem("examsmate_theme", mode);
+      const savedAccent = localStorage.getItem("examsmate_accent");
+      if (savedAccent) applyAccentColor(savedAccent);
+    }
+
+    function hexToRgb(hex) {
+      const clean = (hex || "").replace("#", "");
+      if (clean.length !== 6) return null;
+      const n = parseInt(clean, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function applyAccentColor(hex) {
+      const rgb = hexToRgb(hex);
+      const root = document.documentElement.style;
+      root.setProperty("--accent", hex);
+      root.setProperty("--accent-soft", hex);
+      root.setProperty("--accent-title", hex);
+      root.setProperty("--border", hex);
+      root.setProperty("--btn-grad", `linear-gradient(135deg, ${hex}, ${hex})`);
+      if (rgb) {
+        root.setProperty("--border-soft", `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.35)`);
+        root.setProperty("--shadow", `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.18)`);
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        root.setProperty(
+          "--dl-bg",
+          isLight
+            ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.14)`
+            : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.18)`
+        );
+      }
+      localStorage.setItem("examsmate_accent", hex);
+    }
+
+    const savedLang = localStorage.getItem("examsmate_lang") || "ar";
+    const savedTheme = localStorage.getItem("examsmate_theme") || "auto";
+    const savedAccent = localStorage.getItem("examsmate_accent");
+
+    langSelect.value = savedLang;
+    themeSelect.value = savedTheme;
+    applyLanguage(savedLang);
+    applyTheme(savedTheme);
+
+    if (savedAccent) {
+      accentPicker.value = savedAccent;
+      applyAccentColor(savedAccent);
+    }
+
+    langSelect.addEventListener("change", (e) => applyLanguage(e.target.value));
+    themeSelect.addEventListener("change", (e) => applyTheme(e.target.value));
+    accentPicker.addEventListener("input", (e) => applyAccentColor(e.target.value));
+    mediaDark.addEventListener("change", () => {
+      if (themeSelect.value === "auto") applyTheme("auto");
+    });
+
+    function setDownloadLinks(resultId) {
+      const q = resultId ? `?result_id=${encodeURIComponent(resultId)}` : "";
+      document.getElementById("dlDocx").href = `/download/docx${q}`;
+      document.getElementById("dlPdf").href = `/download/pdf${q}`;
+      document.getElementById("dlTxt").href = `/download/txt${q}`;
+    }
+
+    function formatExamsMateResult(rawText) {
+      const esc = (s) =>
+        s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+      return (rawText || "")
+        .split("\n")
+        .map((line) => {
+          const t = line.trim();
+          if (!t) return '<div style="height: 8px;"></div>';
+          if (t === "[[DIVIDER]]") return '<hr class="question-divider">';
+          if (
+            t.startsWith("الأسئلة المطلوبة:") ||
+            t.startsWith("الأسئلة غير المطلوبة:") ||
+            t.startsWith("Required Questions:") ||
+            t.startsWith("Excluded Questions:")
+          ) {
+            return `<div class="res-summary">${esc(t)}</div>`;
+          }
+          if (
+            /^(?:النموذج\s+\S+\s*-\s*)?السؤال\s+\d+/.test(t) ||
+            /^(?:Form\s+\S+\s*-\s*)?Question\s+\d+/i.test(t) ||
+            /^\[.*\]$/.test(t)
+          ) {
+            return `<div class="res-question">${esc(t)}</div>`;
+          }
+          const labels = [
+            "ترجمة السؤال:", "الإجابة:", "طريقة الحل:", "القوانين المستخدمة ومصدرها:",
+            "Question:", "Answer:", "Solution Steps:", "Rules & Source:",
+          ];
+          for (const lbl of labels) {
+            if (t.startsWith(lbl)) {
+              const rest = t.slice(lbl.length).trim();
+              return `<div class="res-line"><span class="res-label">${esc(lbl)}</span> ${esc(rest)}</div>`;
+            }
+          }
+          return `<div class="res-line">${esc(t)}</div>`;
+        })
+        .join("");
+    }
+
+    function renderBatchCards(data) {
+      isResultCollapsed = false;
+      batchRankSummary.style.display = "block";
+      resultBox.style.display = "none";
+      downloadRow.style.display = "none";
+
+      const header = data.single_mode
+        ? `<div class="rank-card"><strong>تقييم الفورم:</strong> ${data.recommended_first || "-"}</div>`
+        : `<div class="rank-card"><strong>ابدأ بهذا الفورم أولاً:</strong> ${data.recommended_first || "-"}</div>`;
+
+      batchRankSummary.innerHTML = header + (data.exams || []).map((ex, i) => {
+        const title = data.single_mode ? ex.filename : `#${ex.rank} — ${ex.filename}`;
+        const safeDetails = (ex.details || ex.analysis || "غير واضح / لا توجد أسئلة").replace(/</g, "&lt;");
+        return `
+          <div class="rank-card">
+            <div class="rank-head">
+              <span>${title}</span>
+              <span>الأولوية: ${ex.priority}% | الصعوبة: ${ex.difficulty}</span>
+            </div>
+            <button type="button" class="copy-btn" data-idx="${i}" style="margin-top:8px;">عرض التفاصيل</button>
+            <div id="det-${i}" style="display:none; margin-top:8px; font-size:0.9rem; white-space:pre-line;">${safeDetails}</div>
+          </div>
+        `;
+      }).join("");
+
+      batchRankSummary.querySelectorAll("[data-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const box = document.getElementById(`det-${btn.dataset.idx}`);
+          const open = box.style.display === "block";
+          box.style.display = open ? "none" : "block";
+          btn.textContent = open ? "عرض التفاصيل" : "إخفاء التفاصيل";
+        });
+      });
+
+      syncResultVisibility();
+      resultSection.style.display = "block";
+      resultSection.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function showFullResult(plainText, resultId = "") {
+      isResultCollapsed = false;
+      batchRankSummary.style.display = "none";
+      resultBox.style.display = "block";
+      downloadRow.style.display = "flex";
+      lastPlainResult = plainText || "";
+      resultBox.innerHTML = formatExamsMateResult(lastPlainResult);
+      setDownloadLinks(resultId);
+      syncResultVisibility();
+      resultSection.style.display = "block";
+      resultSection.scrollIntoView({ behavior: "smooth" });
+    }
+
+    window.__emRestoreOfflineResult = (saved) => {
+      if (!saved) return;
+      if (saved.batchData) renderBatchCards(saved.batchData);
+      else if (saved.result) showFullResult(saved.result, saved.resultId || "");
+    };
+
+    const contributeModal = document.getElementById("contributeModal");
+    document.getElementById("openContributeBtn").addEventListener("click", () => contributeModal.style.display = "flex");
+    document.getElementById("closeContributeBtn").addEventListener("click", () => contributeModal.style.display = "none");
+    document.getElementById("existingCourseSelect").addEventListener("change", (e) => {
+      const isNew = e.target.value === "__new__";
+      const inp = document.getElementById("newCourseInput");
+      inp.style.display = isNew ? "block" : "none";
+      inp.required = isNew;
+    });
+
+    document.getElementById("contributeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const s = document.getElementById("contribStatus");
+      s.className = "status loading";
+      s.textContent = "جاري الإرسال...";
+      try {
+        const fd = new FormData(e.target);
+        fd.append("lang", langSelect.value || "ar");
+        const res = await fetch("/suggest-material", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || "حدث خطأ");
+        s.className = "status success";
+        s.textContent = data.message;
+        e.target.reset();
+        document.getElementById("newCourseInput").style.display = "none";
+      } catch (err) {
+        s.className = "status error";
+        s.textContent = err.message;
+      }
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!lastPlainResult) return;
+      await navigator.clipboard.writeText(lastPlainResult);
+      const b = document.getElementById("copyBtn");
+      const label = b.lastElementChild;
+      const oldText = label ? label.textContent : "نسخ النتيجة";
+      if (label) label.textContent = "✓ تم النسخ";
+      setTimeout(() => { if (label) label.textContent = oldText; }, 1800);
+    });
+
+    function buildAnalyzeFormData(lang) {
+      const fd = new FormData(form);
+      fd.set("lang", lang);
+      const rawExam = fd.get("library_exam") || "";
+      if (!fd.get("library_course") && String(rawExam).includes("::")) {
+        const [coursePart, examPart] = String(rawExam).split("::");
+        fd.set("library_course", coursePart);
+        fd.set("library_exam", examPart);
+      }
+      return fd;
+    }
+
+    rankBatchBtn.addEventListener("click", async () => {
+      const files = examFileInput.files;
+      if (!files || !files.length) {
+        clearCurrentOutput(true);
+        statusMsg.className = "status error";
+        statusMsg.textContent = "ارفع فورماً واحداً أو صورة على الأقل.";
+        return;
+      }
+      clearCurrentOutput(true);
+      statusMsg.className = "status loading";
+      statusMsg.textContent = "جاري تقييم الفورمات...";
+      const fd = buildAnalyzeFormData(langSelect.value);
+      try {
+        const res = await fetch("/analyze-batch", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          statusMsg.className = "status error";
+          statusMsg.textContent = data.error || "تعذر التقييم.";
+          return;
+        }
+        lastPlainResult = (data.exams || []).map(e => `${e.filename} (${e.difficulty}): ${e.details || e.analysis || ""}`).join("\n\n");
+        setDownloadLinks(data.result_id || "");
+        window.ExamsMateOffline?.saveResult("latest_result", { batchData: data, resultId: data.result_id || "" });
+        document.getElementById("em-saved-indicator").hidden = false;
+        renderBatchCards(data);
+        statusMsg.className = "status success";
+        statusMsg.textContent = data.single_mode ? "تم تقييم الفورم." : `تم الترتيب — ابدأ بـ: ${data.recommended_first}`;
+      } catch (_) {
+        statusMsg.className = "status error";
+        statusMsg.textContent = "تعذر الاتصال بالخادم.";
+      }
+    });
+
+    summarizeBtn.addEventListener("click", async () => {
+      const currentLang = langSelect.value || "ar";
+      const t = translations[currentLang] || translations.ar;
+      clearCurrentOutput(true);
+      submitBtn.disabled = true;
+      summarizeBtn.disabled = true;
+      submitBtn.classList.add("is-loading");
+      statusMsg.className = "status loading";
+      statusMsg.textContent = currentLang === "en" ? "Summarizing selected material..." : "جاري تلخيص المادة المحددة...";
+
+      try {
+        const fd = buildAnalyzeFormData(currentLang);
+        const res = await fetch("/summarize", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || t.errorDefault);
+        const summary = data.summary || data.result || "";
+        window.ExamsMateOffline?.saveResult("latest_result", { result: summary, resultId: data.result_id || "" });
+        document.getElementById("em-saved-indicator").hidden = false;
+        showFullResult(summary, data.result_id || "");
+        statusMsg.className = "status success";
+        statusMsg.textContent = currentLang === "en" ? "Summary ready." : "تم التلخيص بنجاح.";
+      } catch (err) {
+        statusMsg.className = "status error";
+        statusMsg.textContent = err.message || t.errorDefault;
+      } finally {
+        submitBtn.disabled = false;
+        summarizeBtn.disabled = false;
+        submitBtn.classList.remove("is-loading");
+      }
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const currentLang = langSelect.value || "ar";
+      const t = translations[currentLang] || translations.ar;
+
+      clearCurrentOutput(true);
+      submitBtn.disabled = true;
+      summarizeBtn.disabled = true;
+      submitBtn.classList.add("is-loading");
+      statusMsg.className = "status loading";
+      statusMsg.textContent = t.loading;
+
+      try {
+        const fd = buildAnalyzeFormData(currentLang);
+        const files = examFileInput.files;
+        if (files && files.length) fd.set("exam_file", files[0]);
+
+        const res = await fetch("/analyze", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || t.errorDefault);
+
+        const rawText = data.result || data.analysis || "";
+        window.ExamsMateOffline?.saveResult("latest_result", { result: rawText, resultId: data.result_id || "" });
+        document.getElementById("em-saved-indicator").hidden = false;
+        showFullResult(rawText, data.result_id || "");
+
+        statusMsg.className = "status success";
+        statusMsg.textContent = currentLang === "en" ? "Analysis completed successfully." : "تم التحليل بنجاح.";
+      } catch (err) {
+        statusMsg.className = "status error";
+        statusMsg.textContent = err.message || t.errorDefault;
+      } finally {
+        submitBtn.disabled = false;
+        summarizeBtn.disabled = false;
+        submitBtn.classList.remove("is-loading");
+      }
+    });
+  </script>
+</body>
+</html>
