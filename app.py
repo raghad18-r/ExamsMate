@@ -6,27 +6,28 @@ import shutil
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from bidi.algorithm import get_display
+from docx import Document
+from dotenv import load_dotenv
 from flask import (
     Flask,
+    flash,
+    jsonify,
+    redirect,
     render_template,
     request,
-    jsonify,
     send_file,
     session,
-    redirect,
     url_for,
-    flash,
 )
-from werkzeug.utils import secure_filename
-from dotenv import load_dotenv
+from fpdf import FPDF
 from google import genai
 from google.genai import types
-from pypdf import PdfReader
-from docx import Document
 from pptx import Presentation
-from fpdf import FPDF
+from pypdf import PdfReader
+from werkzeug.utils import secure_filename
 import arabic_reshaper
-from bidi.algorithm import get_display
 
 load_dotenv()
 
@@ -51,6 +52,7 @@ EDITS_PENDING_DIR.mkdir(exist_ok=True)
 EDITS_FILES_DIR.mkdir(exist_ok=True)
 
 ALLOWED_EXTS = {".pdf", ".docx", ".pptx", ".txt"}
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 VALID_CATEGORIES = {"slides", "books", "summaries", "exams"}
 STUDY_CATEGORIES = {"slides", "books", "summaries"}
 LIBRARY_CATEGORIES = ("slides", "books", "summaries", "exams")
@@ -466,6 +468,18 @@ def _collect_course_study_files(course_name: str, selected_entries: list = None,
             for f in sorted(cat_dir.rglob("*")):
                 if f.is_file() and f.suffix.lower() in ALLOWED_EXTS:
                     items.append((f"[{cat}] {f.name}", f.read_bytes()))
+    return items
+
+
+def _extract_uploaded_items(files, allow_images: bool = False):
+    items = []
+    allowed = ALLOWED_EXTS | IMAGE_EXTS if allow_images else ALLOWED_EXTS
+    for f in files or []:
+        if not f or not f.filename:
+            continue
+        ext = Path(f.filename).suffix.lower()
+        if ext in allowed:
+            items.append((f.filename, f.read()))
     return items
 
 
@@ -927,7 +941,7 @@ def summarize():
     try:
         material_parts = []
         raw_material_pdfs = []
-        with ThreadPoolExecutor(max_workers=4) as executor:
+        with ThreadPoolExecutor(max_workers=2) as executor:
             for kind, fname, payload in executor.map(process_material_file, mf_items):
                 if kind == "text":
                     material_parts.append(f"=== ملف: {fname} ===\n{payload}")
@@ -966,7 +980,7 @@ Structure it strictly as:
 """
 
         contents = [prompt]
-        for _, fbytes in raw_material_pdfs:
+        for _, fbytes in raw_material_pdfs[:2]:
             contents.append(types.Part.from_bytes(data=fbytes, mime_type="application/pdf"))
 
         max_retries = 3
@@ -1029,7 +1043,7 @@ def generate_exam():
     try:
         material_parts = []
         raw_material_pdfs = []
-        with ThreadPoolExecutor(max_workers=4) as executor:
+        with ThreadPoolExecutor(max_workers=2) as executor:
             for kind, fname, payload in executor.map(process_material_file, mf_items):
                 if kind == "text":
                     material_parts.append(f"=== ملف: {fname} ===\n{payload}")
@@ -1128,7 +1142,7 @@ def analyze():
         material_parts = []
         raw_material_pdfs = []
 
-        with ThreadPoolExecutor(max_workers=4) as executor:
+        with ThreadPoolExecutor(max_workers=2) as executor:
             for kind, fname, payload in executor.map(process_material_file, mf_items):
                 if kind == "text":
                     material_parts.append(f"=== ملف: {fname} ===\n{payload}")
@@ -1266,6 +1280,119 @@ Rules & Source:
         return jsonify({"error": msg}), 500
 
 
+@app.route("/analyze-batch", methods=["POST"])
+def analyze_batch():
+    global LAST_RESULT_TEXT
+
+    if not client:
+        return jsonify({"error": "مفتاح GEMINI_API_KEY غير موجود في ملف .env"}), 500
+
+    lang = request.form.get("lang", "ar").lower()
+    if lang not in ("ar", "en"):
+        lang = "ar"
+
+    mode = (request.form.get("mode") or request.form.get("action") or "analyze").strip().lower()
+    library_course = (request.form.get("library_course") or request.form.get("course") or "").strip()
+    kind_filter = (request.form.get("library_kind") or request.form.get("kind") or "all").strip().lower()
+    selected_entries = request.form.getlist("library_materials") or request.form.getlist("selected_materials")
+
+    material_items = []
+    for field in ("material_files", "book_files", "files"):
+        material_items.extend(_extract_uploaded_items(request.files.getlist(field), allow_images=False))
+    if library_course:
+        material_items.extend(_collect_course_study_files(library_course, selected_entries, kind_filter))
+
+    exam_items = []
+    for field in ("exam_files", "exams", "exam_file", "exam"):
+        exam_items.extend(_extract_uploaded_items(request.files.getlist(field), allow_images=True))
+
+    library_exam = (request.form.get("library_exam") or "").strip()
+    if not exam_items and library_course and library_exam:
+        exam_path = _resolve_safe_rel_path(LIBRARY_DIR / library_course / "exams", library_exam)
+        if exam_path and exam_path.is_file():
+            exam_items.append((exam_path.name, exam_path.read_bytes()))
+
+    exam_text_parts = []
+    exam_images = []
+    exam_pdfs = []
+    for fname, raw in exam_items:
+        txt = extract_text_from_bytes(fname, raw)
+        if txt:
+            exam_text_parts.append(f"=== نموذج: {fname} ===\n{txt}")
+        elif Path(fname).suffix.lower() in IMAGE_EXTS:
+            exam_images.append((fname, raw))
+        elif fname.lower().endswith(".pdf"):
+            exam_pdfs.append((fname, raw))
+
+    exam_text = "\n\n".join(exam_text_parts)
+
+    material_parts = []
+    raw_material_pdfs = []
+    if material_items:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            for kind, fname, payload in executor.map(process_material_file, material_items):
+                if kind == "text":
+                    material_parts.append(f"=== ملف: {fname} ===\n{payload}")
+                elif kind == "pdf":
+                    raw_material_pdfs.append((fname, payload))
+
+    material_text = "\n\n".join(material_parts)
+    chunks = build_rag_chunks(material_text) if material_text.strip() else []
+    relevant_context = (
+        retrieve_relevant_context(exam_text or material_text[:2500], chunks, top_k=10)
+        if chunks
+        else "Attach/read the provided PDF materials if present."
+    )
+
+    if mode in ("summarize", "summary"):
+        if lang == "en":
+            sys_instruction = "You are an expert academic tutor. Summarize clearly in English using ONLY the provided course material."
+            prompt = f"Summarize the following course material clearly WITHOUT Markdown or LaTeX:\n\n{relevant_context[:25000]}"
+        else:
+            sys_instruction = "أنت خبير أكاديمي. لخّص المادة بلغة عربية فصحى سليمة مع الحفاظ على المصطلحات وأرقام الصفحات."
+            prompt = f"لخّص مادة المساق التالية بوضوح دون Markdown أو LaTeX:\n\n{relevant_context[:25000]}"
+    elif mode in ("rank", "evaluate"):
+        if lang == "en":
+            sys_instruction = "You are an expert academic evaluator. Rank the exam forms clearly."
+            prompt = f"Evaluate and rank the following exam forms by difficulty, coverage, and clarity:\n\n{exam_text[:20000]}\n\nMaterial:\n{relevant_context[:12000]}"
+        else:
+            sys_instruction = "أنت مقوّم أكاديمي خبير. رتّب نماذج الامتحانات بدقة."
+            prompt = f"قيّم ورتّب نماذج الامتحان التالية من حيث الصعوبة والشمولية والوضوح مع ذكر السبب:\n\n{exam_text[:20000]}\n\nالمادة:\n{relevant_context[:12000]}"
+    else:
+        if lang == "en":
+            sys_instruction = "You are an expert academic exam analyst. Analyze all exam forms strictly against the provided course material."
+            prompt = f"Analyze all exam forms and provide answers, steps, and sources without Markdown or LaTeX:\n\nMaterial:\n{relevant_context[:20000]}\n\nExams:\n{exam_text[:15000]}"
+        else:
+            sys_instruction = "أنت خبير أكاديمي. حلّل جميع نماذج الامتحان بالاعتماد على مادة المساق المرفقة فقط."
+            prompt = f"حلّل جميع نماذج الامتحان وقدّم الإجابة الصحيحة وخطوات الحل والقوانين ومصدرها دون Markdown أو LaTeX:\n\nالمادة:\n{relevant_context[:20000]}\n\nالنماذج:\n{exam_text[:15000]}"
+
+    contents = [prompt]
+    for _, fbytes in exam_pdfs[:2]:
+        contents.append(types.Part.from_bytes(data=fbytes, mime_type="application/pdf"))
+    for _, fbytes in raw_material_pdfs[:2]:
+        contents.append(types.Part.from_bytes(data=fbytes, mime_type="application/pdf"))
+    for fname, raw in exam_images[:4]:
+        mime = "image/jpeg" if fname.lower().endswith((".jpg", ".jpeg")) else "image/png"
+        contents.append(types.Part.from_bytes(data=raw, mime_type=mime))
+
+    try:
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=contents,
+            config=types.GenerateContentConfig(
+                system_instruction=sys_instruction,
+                temperature=0.0,
+                max_output_tokens=16384,
+            ),
+        )
+        cleaned = clean_output_text(response.text or "", lang=lang)
+        LAST_RESULT_TEXT = cleaned
+        return jsonify({"result": cleaned})
+    except Exception as e:
+        msg = f"تعذر تحليل الفورم: {e}" if lang == "ar" else f"Failed to analyze batch: {e}"
+        return jsonify({"error": msg}), 500
+
+
 @app.route("/download/txt")
 def download_txt():
     text = LAST_RESULT_TEXT or "لا توجد نتيجة محفوظة بعد."
@@ -1315,4 +1442,4 @@ def download_pdf():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    app.run(debug=False, host="0.0.0.0", port=int(os.getenv("PORT", "5000")))
